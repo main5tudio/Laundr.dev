@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Laundree</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lilita+One&family=Outfit:wght@700;900&family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700;800;900&family=Fraunces:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root{
+  --rose:   #f7c5d0;
+  --rose2:  #f0a0b8;
+  --peach:  #fddcc4;
+  --mint:   #b8edd8;
+  --mint2:  #7ddbb0;
+  --sky:    #c2e0f7;
+  --sky2:   #82c0f0;
+  --lav:    #ddd0f7;
+  --lav2:   #b89ee8;
+  --butter: #faecc4;
+  --ink:    #2e2233;
+  --ink2:   #5a4e68;
+  --card:   #fffcfe;
+  --bg:     #fef7fb;
+  --line:   #ede0f0;
+  --red:    #f27080;
+  --green:  #3dbb87;
+  --amber:  #f0a500;
+  --r:      16px;
+  --r2:     10px;
+  --sh:     0 2px 16px rgba(180,100,160,.10);
+  --sh2:    0 4px 24px rgba(180,100,160,.16);
+
+  /* branding (overridden by user choice) */
+  --brand-font: 'Fraunces', serif;
+  --brand-name: 'Laundree';
+}
+
+/* ═══════════════════════════════════════
+   RESET
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+
+/* ═══════════════════════════════════════
+   SCREEN MANAGER
+═══════════════════════════════════════ */
+.screen{display:none;flex-direction:column;height:100vh;overflow:hidden}
+.screen.active{display:flex}
+
+/* ═══════════════════════════════════════
+   ── SCREEN: SPLASH ──
+═══════════════════════════════════════ */
+#sc-splash{
+  align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#fce4ef 0%,#ede0f7 50%,#d8eefb 100%);
+  position:relative;overflow:hidden;
+}
+#sc-splash::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 30% 20%,#fff8 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 80% 80%,#f7c5d055 0%,transparent 70%);
+}
+.splash-bubble{
+  position:absolute;border-radius:50%;opacity:.18;
+  animation:floatBubble 6s ease-in-out infinite;
+}
+.splash-inner{position:relative;text-align:center}
+.splash-logo{
+  font-family:'Fraunces',serif;font-size:3.2rem;font-weight:700;
+  color:var(--ink);line-height:1;
+  animation:fadeDown .7s ease both;
+}
+.splash-logo em{font-style:italic;color:#c060a0}
+.splash-sub{
+  font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink2);margin-top:6px;margin-bottom:48px;
+  animation:fadeDown .7s .1s ease both;
+}
+.splash-buttons{display:flex;flex-direction:column;gap:12px;width:240px;animation:fadeUp .7s .2s ease both}
+.btn-splash-login{
+  padding:14px;border-radius:99px;
+  background:linear-gradient(135deg,#f0a0b8,#c060a0);
+  color:#fff;font-size:.95rem;font-weight:900;letter-spacing:.04em;
+  box-shadow:0 6px 20px rgba(192,96,160,.35);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn-splash-login:active{transform:scale(.97)}
+.btn-splash-signup{
+  padding:13px;border-radius:99px;
+  background:#fff;color:#c060a0;
+  font-size:.88rem;font-weight:800;letter-spacing:.04em;
+  border:2px solid #f0a0b8;
+  transition:background .15s;
+}
+.btn-splash-signup:active{background:#fdf0f7}
+
+/* ═══════════════════════════════════════
+   ── SCREEN: LOGIN ──
+═══════════════════════════════════════ */
+#sc-login{background:var(--bg)}
+.auth-wrap{flex:1;overflow-y:auto;padding:32px 24px 40px;display:flex;flex-direction:column}
+.auth-back{background:none;font-size:.8rem;font-weight:800;color:var(--ink2);
+  padding:0 0 20px;text-align:left;letter-spacing:.04em}
+.auth-title{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.auth-sub{font-size:.82rem;color:var(--ink2);margin-bottom:28px}
+.auth-logo-sm{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:#c060a0;margin-bottom:24px}
+.auth-logo-sm em{font-style:italic}
+
+/* quick login card */
+.quick-login-card{
+  background:linear-gradient(135deg,var(--rose),var(--lav));
+  border-radius:20px;padding:20px 18px;margin-bottom:20px;
+  text-align:center;
+}
+.qlc-name{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.qlc-sub{font-size:.72rem;color:var(--ink2);margin-bottom:14px}
+.btn-quick{
+  width:100%;padding:12px;border-radius:99px;
+  background:linear-gradient(135deg,#f0a0b8,#c060a0);
+  color:#fff;font-size:.88rem;font-weight:900;letter-spacing:.03em;
+  box-shadow:0 4px 14px rgba(192,96,160,.3);
+}
+
+.auth-divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--ink2);font-size:.75rem;font-weight:700}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ═══════════════════════════════════════
+   ── SCREEN: SIGNUP ──
+═══════════════════════════════════════ */
+#sc-signup{background:var(--bg)}
+
+/* ═══════════════════════════════════════
+   ── SCREEN: BRANDING ──
+═══════════════════════════════════════ */
+#sc-branding{
+  background:linear-gradient(160deg,#fce4ef 0%,#ede0f7 60%,#d8eefb 100%);
+}
+.brand-wrap{flex:1;overflow-y:auto;padding:28px 20px 48px}
+.brand-step{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#c060a0;margin-bottom:8px}
+.brand-title{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.brand-sub{font-size:.82rem;color:var(--ink2);margin-bottom:24px}
+
+.brand-input-wrap{
+  background:#fff;border-radius:var(--r);padding:14px 16px;
+  border:2px solid var(--line);margin-bottom:20px;
+  transition:border-color .15s;
+}
+.brand-input-wrap:focus-within{border-color:var(--lav2)}
+.brand-input-label{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:5px}
+.brand-input{
+  width:100%;border:none;background:none;font-size:1.2rem;font-weight:700;
+  color:var(--ink);padding:0;
+}
+.brand-input::placeholder{color:#d0c0e0}
+
+/* font option cards */
+.font-options{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.font-opt{
+  background:#fff;border-radius:var(--r);padding:16px 18px;
+  border:2px solid var(--line);cursor:pointer;
+  display:flex;align-items:center;gap:14px;
+  transition:border-color .15s,background .15s;
+}
+.font-opt.selected{border-color:var(--lav2);background:#faf6ff}
+.font-opt-radio{
+  width:18px;height:18px;border-radius:50%;border:2px solid #d0c0e0;
+  flex-shrink:0;display:grid;place-items:center;transition:border-color .15s,background .15s;
+}
+.font-opt.selected .font-opt-radio{border-color:var(--lav2);background:var(--lav2)}
+.font-opt.selected .font-opt-radio::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.font-opt-content{flex:1;min-width:0}
+.font-opt-label{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin-bottom:3px}
+.font-opt-preview{font-size:1.5rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.font-opt-tag{font-size:.6rem;color:#b0a0ba;margin-top:2px}
+
+/* brand preview box */
+.brand-preview{
+  background:#fff;border-radius:var(--r);padding:24px 16px;
+  text-align:center;margin-bottom:20px;
+  box-shadow:var(--sh2);
+}
+.brand-preview-label{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--ink2);margin-bottom:12px}
+.brand-preview-name{font-size:2.2rem;color:var(--ink);line-height:1.1;word-break:break-word}
+.brand-preview-sub{font-size:.72rem;color:#b0a0ba;margin-top:6px;font-weight:600}
+
+/* ═══════════════════════════════════════
+   ── MAIN APP ──
+═══════════════════════════════════════ */
+#sc-app{background:var(--bg)}
+#app{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.page{display:none;flex:1;overflow-y:auto;padding:16px 14px 90px}
+.page.active{display:block}
+
+/* TOP BAR */
+.topbar{
+  padding:14px 16px 10px;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--lav) 100%);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.topbar-brand{font-size:1.4rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.topbar-date{font-size:.72rem;color:var(--ink2);font-weight:600}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;background:#fff;border-top:2px solid var(--line);flex-shrink:0;z-index:99}
+.bnav-item{
+  flex:1;padding:9px 4px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:#b0a0ba;background:none;
+  border-top:3px solid transparent;
+  transition:color .18s,border-color .18s;
+}
+.bnav-item.active[data-tab="home"]    {color:#d0507a;border-top-color:#f0a0b8}
+.bnav-item.active[data-tab="orders"] {color:#7060d0;border-top-color:#b89ee8}
+.bnav-item.active[data-tab="workshop"]{color:#209070;border-top-color:#7ddbb0}
+.bnav-item.active[data-tab="stock"]  {color:#c07020;border-top-color:#f0c060}
+.bnav-item.active[data-tab="finance"]{color:#1070b0;border-top-color:#82c0f0}
+
+/* ═══════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════ */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px}
+.card-title{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:99px;font-size:.82rem;font-weight:800;
+  transition:transform .12s;letter-spacing:.02em}
+.btn:active{transform:scale(.96)}
+.btn-rose  {background:var(--rose);color:#aa3060}
+.btn-mint  {background:var(--mint);color:#1a7050}
+.btn-sky   {background:var(--sky);color:#1058a0}
+.btn-lav   {background:var(--lav);color:#6040b0}
+.btn-peach {background:var(--peach);color:#a05020}
+.btn-red   {background:#fde0e4;color:#c02040}
+.btn-full  {width:100%;border-radius:var(--r2)}
+.btn-sm    {padding:6px 12px;font-size:.75rem}
+.btn-primary{
+  width:100%;padding:14px;border-radius:99px;
+  background:linear-gradient(135deg,#f0a0b8,#c060a0);
+  color:#fff;font-size:.92rem;font-weight:900;letter-spacing:.03em;
+  box-shadow:0 4px 16px rgba(192,96,160,.28);
+  margin-top:8px;
+}
+
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.68rem;font-weight:800}
+.pill-blue  {background:var(--sky);color:#1058a0}
+.pill-green {background:var(--mint);color:#1a7050}
+.pill-amber {background:var(--butter);color:#8a5500}
+.pill-red   {background:#fde0e4;color:#c02040}
+.pill-lav   {background:var(--lav);color:#5040a0}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.72rem;font-weight:800;color:var(--ink2);margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 13px;border-radius:var(--r2);
+  border:2px solid var(--line);background:#fff;
+  font-size:.9rem;color:var(--ink);font-family:inherit;
+  transition:border-color .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--lav2)}
+.field textarea{resize:vertical;min-height:70px}
+
+.div{height:1px;background:var(--line);margin:14px 0}
+.sec-h{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--ink);margin-bottom:12px;font-weight:700}
+.empty{text-align:center;padding:40px 20px;color:#c0b0cc;font-size:.88rem;font-weight:600}
+
+/* HOME */
+.home-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.summ-box{border-radius:var(--r);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.summ-box.rose  {background:linear-gradient(135deg,#fddde9,#f7c5d0)}
+.summ-box.mint  {background:linear-gradient(135deg,#d0f5e8,#b8edd8)}
+.summ-box.sky   {background:linear-gradient(135deg,#d8eefb,#c2e0f7)}
+.summ-box.lav   {background:linear-gradient(135deg,#ede5fb,#ddd0f7)}
+.summ-num{font-family:'Fraunces',serif;font-size:2rem;font-weight:700;line-height:1;color:var(--ink)}
+.summ-label{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}
+
+.cal-strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
+.cal-strip::-webkit-scrollbar{display:none}
+.cal-day-box{flex-shrink:0;width:46px;border-radius:var(--r2);padding:8px 4px;text-align:center;background:var(--card);box-shadow:var(--sh);cursor:pointer}
+.cal-day-box.today{background:var(--rose);box-shadow:var(--sh2)}
+.cal-day-box.has-order .cdb-num::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--red);margin:2px auto 0}
+.cal-day-box.today .cdb-num::after{background:#fff}
+.cdb-name{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--ink2)}
+.cdb-num{font-size:1rem;font-weight:900;color:var(--ink);line-height:1.2}
+
+.order-mini{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r2);padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh)}
+.order-mini-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.order-mini-info{flex:1;min-width:0}
+.order-mini-id{font-size:.68rem;font-weight:800;color:var(--ink2)}
+.order-mini-name{font-size:.85rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-mini-sub{font-size:.65rem;color:#9080aa}
+
+/* ORDERS */
+.order-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.otab{padding:7px 16px;border-radius:99px;font-size:.75rem;font-weight:800;background:#f0e8f8;color:#9080aa;cursor:pointer;transition:background .15s,color .15s}
+.otab.active{background:var(--lav);color:#5040a0}
+
+.xtra-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.xtra-item{display:flex;align-items:center;gap:8px;background:#fdf8ff;border:2px solid var(--line);border-radius:var(--r2);padding:8px 10px;cursor:pointer;transition:border-color .15s,background .15s;font-size:.8rem;font-weight:700;color:var(--ink2)}
+.xtra-item.selected{border-color:var(--lav2);background:var(--lav);color:#5040a0}
+.xtra-cb{width:14px;height:14px;border-radius:4px;border:2px solid #ccc;flex-shrink:0;transition:background .12s,border-color .12s;display:grid;place-items:center}
+.xtra-item.selected .xtra-cb{background:var(--lav2);border-color:var(--lav2);color:#fff;font-size:.7rem}
+
+.order-row{background:var(--card);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.order-row-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.order-row-id{font-size:.68rem;font-weight:800;color:var(--ink2);flex-shrink:0;padding-top:2px}
+.order-row-name{font-size:.95rem;font-weight:800;color:var(--ink);flex:1}
+.order-row-meta{font-size:.72rem;color:#9080aa;margin-bottom:8px}
+.order-row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* WORKSHOP */
+.ws-order{background:var(--card);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.ws-order-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ws-order-name{font-size:.9rem;font-weight:800;color:var(--ink);flex:1}
+.progress-steps{display:flex;gap:0;margin-bottom:4px}
+.step{flex:1;text-align:center;font-size:.6rem;font-weight:800;padding:5px 2px;background:#f0e8f8;color:#b0a0ba;border-right:2px solid #fff}
+.step:first-child{border-radius:8px 0 0 8px}
+.step:last-child{border-radius:0 8px 8px 0;border-right:none}
+.step.done{background:var(--mint);color:#1a7050}
+.step.current{background:var(--lav);color:#5040a0}
+.ws-note{font-size:.7rem;color:#9080aa;margin-top:6px}
+
+/* STOCK */
+.stock-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r2);padding:11px 13px;margin-bottom:8px;box-shadow:var(--sh)}
+.stock-name{flex:1;font-size:.88rem;font-weight:700;color:var(--ink)}
+.stock-qty{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;color:var(--ink);min-width:36px;text-align:right}
+.stock-unit{font-size:.65rem;color:#9080aa}
+.stock-actions{display:flex;gap:6px}
+.qty-btn{width:28px;height:28px;border-radius:8px;font-size:1rem;font-weight:900;display:grid;place-items:center}
+
+/* FINANCE */
+.fin-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.fin-box{border-radius:var(--r);padding:12px 10px;text-align:center}
+.fin-box.income {background:linear-gradient(135deg,#d8fde8,var(--mint))}
+.fin-box.expense{background:linear-gradient(135deg,#fde8e8,#f7c5c5)}
+.fin-box.net    {background:linear-gradient(135deg,var(--sky),#d0e8f8)}
+.fin-num{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.fin-lbl{font-size:.58rem;font-weight:800;text-transform:uppercase;color:var(--ink2);letter-spacing:.06em}
+
+.pay-row{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r2);padding:10px 13px;margin-bottom:8px;box-shadow:var(--sh)}
+.pay-left{flex:1}
+.pay-name{font-size:.85rem;font-weight:700;color:var(--ink)}
+.pay-date{font-size:.65rem;color:#9080aa}
+.pay-amount{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:var(--ink)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(46,34,51,.45);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:500px;max-height:88vh;overflow-y:auto;padding:20px 18px 32px;animation:slideUp .22s ease}
+.modal-title{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--ink);margin-bottom:16px}
+.modal-close{float:right;background:var(--line);border-radius:99px;padding:3px 11px;font-size:.8rem;font-weight:800;color:var(--ink2);cursor:pointer;margin-left:8px}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:9px 20px;border-radius:99px;font-size:.8rem;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:300;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ANIMATIONS */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none}}
+@keyframes floatBubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes slideUp {from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+  SCREEN 1: SPLASH
+═══════════════════════════════════ -->
+<div class="screen active" id="sc-splash">
+  <!-- floating bubbles -->
+  <div class="splash-bubble" style="width:180px;height:180px;background:#f7c5d0;top:-40px;left:-60px;animation-delay:0s"></div>
+  <div class="splash-bubble" style="width:120px;height:120px;background:#ddd0f7;bottom:80px;right:-30px;animation-delay:2s"></div>
+  <div class="splash-bubble" style="width:80px;height:80px;background:#b8edd8;bottom:200px;left:20px;animation-delay:3.5s"></div>
+
+  <div class="splash-inner">
+    <div class="splash-logo">Laundr<em>ee</em></div>
+    <div class="splash-sub">Small Business App</div>
+    <div class="splash-buttons">
+      <button class="btn-splash-login" onclick="goTo('sc-login')">Masuk</button>
+      <button class="btn-splash-signup" onclick="goTo('sc-signup')">Daftar Akun Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+  SCREEN 2: LOGIN
+═══════════════════════════════════ -->
+<div class="screen" id="sc-login">
+  <div class="auth-wrap">
+    <button class="auth-back" onclick="goTo('sc-splash')">← Kembali</button>
+    <div class="auth-logo-sm">Laundr<em>ee</em></div>
+    <div class="auth-title">Selamat datang!</div>
+    <div class="auth-sub">Pilih akun atau masuk dengan HP & password.</div>
+
+    <!-- quick login card (if saved user) -->
+    <div class="quick-login-card" id="quickLoginCard" style="display:none">
+      <div class="qlc-name" id="qlcName">—</div>
+      <div class="qlc-sub" id="qlcSub">Ketuk untuk langsung masuk</div>
+      <button class="btn-quick" onclick="quickLogin()">Masuk Sekarang</button>
+    </div>
+
+    <div class="auth-divider" id="loginDivider" style="display:none">atau masuk dengan akun lain</div>
+
+    <div class="field"><label>Nomor HP</label>
+      <input id="l-phone" type="tel" placeholder="08xxxxxxxxxx"/>
+    </div>
+    <div class="field"><label>Password</label>
+      <input id="l-pass" type="password" placeholder="Password"/>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+  SCREEN 3: SIGNUP
+═══════════════════════════════════ -->
+<div class="screen" id="sc-signup">
+  <div class="auth-wrap">
+    <button class="auth-back" onclick="goTo('sc-splash')">← Kembali</button>
+    <div class="auth-logo-sm">Laundr<em>ee</em></div>
+    <div class="auth-title">Buat Akun</div>
+    <div class="auth-sub">Isi data diri kamu untuk mulai pakai Laundree.</div>
+
+    <div class="field"><label>Nama Lengkap</label>
+      <input id="s-name" type="text" placeholder="e.g. Deviani Putri"/>
+    </div>
+    <div class="field"><label>Nomor HP / WA</label>
+      <input id="s-phone" type="tel" placeholder="08xxxxxxxxxx"/>
+    </div>
+    <div class="field"><label>Password</label>
+      <input id="s-pass" type="password" placeholder="Buat password"/>
+    </div>
+    <div class="field"><label>Konfirmasi Password</label>
+      <input id="s-pass2" type="password" placeholder="Ulangi password"/>
+    </div>
+    <button class="btn-primary" onclick="doSignup()">Daftar & Lanjut Setup Brand</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+  SCREEN 4: BRANDING SETUP
+═══════════════════════════════════ -->
+<div class="screen" id="sc-branding">
+  <div class="brand-wrap">
+    <div class="brand-step">Setup Brand · Langkah 1 dari 1</div>
+    <div class="brand-title">Nama bisnis kamu?</div>
+    <div class="brand-sub">Ini akan muncul di header app dan struk WA kamu.</div>
+
+    <div class="brand-input-wrap">
+      <div class="brand-input-label">Nama Bisnis</div>
+      <input class="brand-input" id="b-bizname" type="text" placeholder="e.g. Laundree Cantik" oninput="updateBrandPreview()"/>
+    </div>
+
+    <div class="brand-title" style="font-size:1.2rem;margin-bottom:12px">Pilih gaya font brand</div>
+
+    <div class="font-options" id="fontOptions">
+      <div class="font-opt selected" data-font="'Playfair Display', serif" onclick="selectFont(this)">
+        <div class="font-opt-radio"></div>
+        <div class="font-opt-content">
+          <div class="font-opt-label">2.a · Klasik Elegan</div>
+          <div class="font-opt-preview" style="font-family:'Playfair Display',serif;font-style:italic" id="prev-a">Laundree</div>
+          <div class="font-opt-tag">Times-style serif · Formal, anggun</div>
+        </div>
+      </div>
+      <div class="font-opt" data-font="'Lilita One', cursive" onclick="selectFont(this)">
+        <div class="font-opt-radio"></div>
+        <div class="font-opt-content">
+          <div class="font-opt-label">2.b · Comical Bold · Tegas</div>
+          <div class="font-opt-preview" style="font-family:'Lilita One',cursive" id="prev-b">Laundree</div>
+          <div class="font-opt-tag">Rounded bold · Playful, eye-catching</div>
+        </div>
+      </div>
+      <div class="font-opt" data-font="'Outfit', sans-serif" data-weight="900" onclick="selectFont(this)">
+        <div class="font-opt-radio"></div>
+        <div class="font-opt-content">
+          <div class="font-opt-label">2.c · Geometric Modern (Pradock-style)</div>
+          <div class="font-opt-preview" style="font-family:'Outfit',sans-serif;font-weight:900" id="prev-c">Laundree.</div>
+          <div class="font-opt-tag">Sans bold · Clean, modern, tegas</div>
+        </div>
+      </div>
+      <div class="font-opt" data-font="'Dancing Script', cursive" onclick="selectFont(this)">
+        <div class="font-opt-radio"></div>
+        <div class="font-opt-content">
+          <div class="font-opt-label">2.d · Script Girly (Handwriting)</div>
+          <div class="font-opt-preview" style="font-family:'Dancing Script',cursive" id="prev-d">Laundree</div>
+          <div class="font-opt-tag">Cursive · Feminin, personal, hangat</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-preview">
+      <div class="brand-preview-label">Preview brand kamu</div>
+      <div class="brand-preview-name" id="brandPreviewName" style="font-family:'Playfair Display',serif;font-style:italic">Laundree</div>
+      <div class="brand-preview-sub">Small Business App</div>
+    </div>
+
+    <button class="btn-primary" onclick="saveBranding()">Simpan & Mulai Pakai App</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+  SCREEN 5: MAIN APP
+═══════════════════════════════════ -->
+<div class="screen" id="sc-app">
+
+  <div class="topbar">
+    <div class="topbar-brand" id="appBrandName">Laundree</div>
+    <div class="topbar-date" id="topDate"></div>
+  </div>
+
+  <div id="app">
+    <!-- PAGE: HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-summary">
+        <div class="summ-box rose"><div class="summ-num" id="s-active">0</div><div class="summ-label">Order Aktif</div></div>
+        <div class="summ-box mint"><div class="summ-num" id="s-done">0</div><div class="summ-label">Selesai Hari Ini</div></div>
+        <div class="summ-box sky"><div class="summ-num" id="s-delivery">0</div><div class="summ-label">Siap Ambil</div></div>
+        <div class="summ-box lav"><div class="summ-num" id="s-total">0</div><div class="summ-label">Total Order</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Kalender Bulan Ini</div>
+        <div class="cal-strip" id="calStrip"></div>
+      </div>
+      <div class="sec-h">Order Hari Ini</div>
+      <div id="homeTodayList"></div>
+      <div class="sec-h" style="margin-top:4px">Semua Order Aktif</div>
+      <div id="homeAllList"></div>
+    </div>
+
+    <!-- PAGE: ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="order-tabs">
+        <div class="otab active" data-otab="form">+ Buat</div>
+        <div class="otab" data-otab="ongoing">Berlangsung</div>
+        <div class="otab" data-otab="done">Selesai</div>
+        <div class="otab" data-otab="delivery">Pickup</div>
+      </div>
+      <div id="otab-form">
+        <div class="card">
+          <div class="card-title">Info Pelanggan</div>
+          <div class="field"><label>Nama</label><input id="f-name" type="text" placeholder="Nama pelanggan" list="customerList"/><datalist id="customerList"></datalist></div>
+          <div class="field"><label>No. HP / WA</label><input id="f-phone" type="tel" placeholder="08xxxxxxxxxx"/></div>
+          <div class="field"><label>Alamat</label><input id="f-address" type="text" placeholder="Alamat (opsional)"/></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Detail Cucian</div>
+          <div class="field"><label>Berat (kg)</label><input id="f-kg" type="number" placeholder="0" min="0" step="0.5"/></div>
+          <div class="field"><label>Layanan</label><select id="f-service"><option value="regular">Regular</option><option value="express">Express</option></select></div>
+          <div class="field"><label>Tambahan / Xtra</label><div class="xtra-grid" id="xtraGrid"></div></div>
+          <div class="field"><label>Catatan</label><input id="f-note" type="text" placeholder="e.g. cuci terpisah, parfum khusus"/></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Biaya</div>
+          <div class="field"><label>Harga Regular (Rp)</label><input id="f-priceReg" type="number" placeholder="0"/></div>
+          <div class="field"><label>Harga Xtra (Rp)</label><input id="f-priceXtra" type="number" placeholder="0"/></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+            <span style="font-size:.82rem;font-weight:800;color:var(--ink2)">TOTAL</span>
+            <span id="f-total" style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;color:var(--ink)">Rp 0</span>
+          </div>
+          <div class="field"><label>Estimasi Selesai (hari)</label><input id="f-days" type="number" placeholder="2" min="1"/></div>
+        </div>
+        <div class="card">
+          <div class="card-title">ID Order (otomatis)</div>
+          <div id="f-idPreview" style="font-family:'Fraunces',serif;font-size:1.1rem;color:var(--ink2);margin-bottom:12px">—</div>
+          <button class="btn btn-lav btn-full" onclick="submitOrder()">Simpan + Kirim WA</button>
+        </div>
+      </div>
+      <div id="otab-ongoing" style="display:none"><div id="ongoingList"></div></div>
+      <div id="otab-done"    style="display:none"><div id="doneList"></div></div>
+      <div id="otab-delivery"style="display:none"><div id="deliveryList"></div></div>
+    </div>
+
+    <!-- PAGE: WORKSHOP -->
+    <div class="page" id="page-workshop">
+      <div class="sec-h">Progress Workshop</div>
+      <div id="workshopList"></div>
+    </div>
+
+    <!-- PAGE: STOCK -->
+    <div class="page" id="page-stock">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="sec-h" style="margin-bottom:0">Stok Bahan</div>
+        <button class="btn btn-mint btn-sm" onclick="openAddStock()">+ Tambah</button>
+      </div>
+      <div id="stockList"></div>
+      <div class="div"></div>
+      <div class="sec-h">Riwayat Beli</div>
+      <div id="purchaseList"></div>
+    </div>
+
+    <!-- PAGE: FINANCE -->
+    <div class="page" id="page-finance">
+      <div class="fin-summary">
+        <div class="fin-box income"><div class="fin-num" id="fin-in">Rp 0</div><div class="fin-lbl">Pemasukan</div></div>
+        <div class="fin-box expense"><div class="fin-num" id="fin-out">Rp 0</div><div class="fin-lbl">Pengeluaran</div></div>
+        <div class="fin-box net"><div class="fin-num" id="fin-net">Rp 0</div><div class="fin-lbl">Profit</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <button class="btn btn-mint btn-sm" onclick="openAddPayment('in')">+ Pemasukan</button>
+        <button class="btn btn-red btn-sm" onclick="openAddPayment('out')">+ Pengeluaran</button>
+      </div>
+      <div class="sec-h">Riwayat Transaksi</div>
+      <div id="financeList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bnav-item active" data-tab="home"     onclick="switchTab('home')">Home</button>
+    <button class="bnav-item"        data-tab="orders"   onclick="switchTab('orders')">Orders</button>
+    <button class="bnav-item"        data-tab="workshop" onclick="switchTab('workshop')">Workshop</button>
+    <button class="bnav-item"        data-tab="stock"    onclick="switchTab('stock')">Stok</button>
+    <button class="bnav-item"        data-tab="finance"  onclick="switchTab('finance')">Finance</button>
+  </nav>
+</div><!-- /sc-app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════ */
+function load(k,def){try{const v=JSON.parse(localStorage.getItem('lnd_'+k));return v!==null?v:def}catch{return def}}
+function save(k,v){localStorage.setItem('lnd_'+k,JSON.stringify(v))}
+
+let orders    = load('orders',[]);
+let customers = load('customers',[]);
+let stocks    = load('stocks',[
+  {id:'stk1',name:'Detergen (kg)',qty:10,unit:'kg'},
+  {id:'stk2',name:'Pelembut (L)',qty:5,unit:'L'},
+  {id:'stk3',name:'Parfum (botol)',qty:8,unit:'btl'},
+  {id:'stk4',name:'Plastik Bungkus',qty:200,unit:'pcs'},
+]);
+let purchases = load('purchases',[]);
+let finances  = load('finances',[]);
+let appUser   = load('appUser', null);
+let appBrand  = load('appBrand', {name:'Laundree', font:"'Fraunces', serif", style:'italic'});
+
+const XTRA_LIST = ['Bed Cover','Horden','Taplak','Silk','Jacket','Lainnya'];
+const STEPS     = ['Diterima','Cuci','Kering','Setrika','Selesai'];
+const today     = new Date();
+
+/* ════════════════════════════════════════
+   SCREEN ROUTER
+════════════════════════════════════════ */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='sc-login') buildQuickLogin();
+}
+
+/* ════════════════════════════════════════
+   AUTH — LOGIN
+════════════════════════════════════════ */
+function buildQuickLogin(){
+  const card = document.getElementById('quickLoginCard');
+  const div  = document.getElementById('loginDivider');
+  if(appUser){
+    document.getElementById('qlcName').textContent = appUser.name;
+    document.getElementById('qlcSub').textContent  = appUser.phone;
+    card.style.display='block';
+    div.style.display='flex';
+  } else {
+    card.style.display='none';
+    div.style.display='none';
+  }
+}
+
+function quickLogin(){
+  enterApp();
+}
+
+function doLogin(){
+  const phone = document.getElementById('l-phone').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  if(!phone&&!pass){ enterApp(); return; } // dev shortcut
+  if(appUser && appUser.phone===phone && appUser.pass===pass){
+    enterApp();
+  } else if(!phone||!pass){
+    toast('Isi nomor HP dan password');
+  } else {
+    toast('Akun tidak ditemukan');
+  }
+}
+
+/* ════════════════════════════════════════
+   AUTH — SIGNUP
+════════════════════════════════════════ */
+function doSignup(){
+  const name  = document.getElementById('s-name').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+  const pass  = document.getElementById('s-pass').value;
+  const pass2 = document.getElementById('s-pass2').value;
+  if(!name)        {toast('Nama wajib diisi');return}
+  if(!phone)       {toast('Nomor HP wajib diisi');return}
+  if(!pass)        {toast('Password wajib diisi');return}
+  if(pass!==pass2) {toast('Password tidak cocok');return}
+
+  appUser = {name,phone,pass};
+  save('appUser', appUser);
+
+  // prefill brand name
+  document.getElementById('b-bizname').value = name + ' Laundry';
+  updateBrandPreview();
+  goTo('sc-branding');
+}
+
+/* ════════════════════════════════════════
+   BRANDING SETUP
+════════════════════════════════════════ */
+let selectedFont = "'Playfair Display', serif";
+let selectedFontStyle = 'italic';
+let selectedFontWeight = '700';
+
+function selectFont(el){
+  document.querySelectorAll('.font-opt').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFont      = el.dataset.font;
+  selectedFontStyle = el.dataset.style||'normal';
+  selectedFontWeight= el.dataset.weight||'700';
+  updateBrandPreview();
+}
+
+function updateBrandPreview(){
+  const biz = document.getElementById('b-bizname').value.trim()||'Laundree';
+  const prev = document.getElementById('brandPreviewName');
+  prev.textContent   = biz;
+  prev.style.fontFamily    = selectedFont;
+  prev.style.fontStyle     = selectedFontStyle;
+  prev.style.fontWeight    = selectedFontWeight;
+
+  // also update previews inside cards
+  const names = ['prev-a','prev-b','prev-c','prev-d'];
+  names.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.textContent = biz;
+  });
+}
+
+function saveBranding(){
+  const biz = document.getElementById('b-bizname').value.trim();
+  if(!biz){toast('Isi nama bisnis dulu');return}
+  appBrand = {name:biz, font:selectedFont, style:selectedFontStyle, weight:selectedFontWeight};
+  save('appBrand', appBrand);
+  enterApp();
+}
+
+/* ════════════════════════════════════════
+   ENTER APP
+════════════════════════════════════════ */
+function enterApp(){
+  // apply branding to topbar
+  const brandEl = document.getElementById('appBrandName');
+  brandEl.textContent     = appBrand.name;
+  brandEl.style.fontFamily= appBrand.font;
+  brandEl.style.fontStyle = appBrand.style||'normal';
+  brandEl.style.fontWeight= appBrand.weight||'700';
+
+  goTo('sc-app');
+  initApp();
+}
+
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+function switchTab(tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.getElementById('page-'+tab).classList.add('active');
+  renderTab(tab);
+}
+function renderTab(tab){
+  if(tab==='home')     renderHome();
+  if(tab==='orders')   renderOrders();
+  if(tab==='workshop') renderWorkshop();
+  if(tab==='stock')    renderStock();
+  if(tab==='finance')  renderFinance();
+}
+
+/* ════════════════════════════════════════
+   HOME
+════════════════════════════════════════ */
+function renderHome(){
+  const todayStr = fmtDate(today);
+  const active   = orders.filter(o=>o.status!=='done'&&o.status!=='delivered');
+  const doneToday= orders.filter(o=>o.status==='done'&&o.doneDate===todayStr);
+  const ready    = orders.filter(o=>o.status==='ready');
+  document.getElementById('s-active').textContent  =active.length;
+  document.getElementById('s-done').textContent    =doneToday.length;
+  document.getElementById('s-delivery').textContent=ready.length;
+  document.getElementById('s-total').textContent   =orders.length;
+
+  const strip=document.getElementById('calStrip');strip.innerHTML='';
+  const days=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(today.getFullYear(),today.getMonth(),d);
+    const ds=fmtDate(dt);
+    const isT=ds===todayStr;
+    const hasO=orders.some(o=>o.date===ds||o.estimatedDate===ds);
+    const box=document.createElement('div');
+    box.className='cal-day-box'+(isT?' today':'')+(hasO?' has-order':'');
+    box.innerHTML=`<div class="cdb-name">${days[dt.getDay()]}</div><div class="cdb-num">${d}</div>`;
+    strip.appendChild(box);
+    if(isT)setTimeout(()=>box.scrollIntoView({inline:'center',behavior:'smooth'}),100);
+  }
+  renderOrderMiniList('homeTodayList',orders.filter(o=>o.date===todayStr));
+  renderOrderMiniList('homeAllList',active);
+}
+
+function renderOrderMiniList(elId,list){
+  const el=document.getElementById(elId);
+  if(!list.length){el.innerHTML='<div class="empty">Tidak ada order</div>';return}
+  el.innerHTML=list.map(o=>`<div class="order-mini">
+    <div class="order-mini-dot" style="background:${statusColor(o.status)}"></div>
+    <div class="order-mini-info">
+      <div class="order-mini-id">${o.id}</div>
+      <div class="order-mini-name">${o.name}</div>
+      <div class="order-mini-sub">${o.kg}kg · ${o.service} · ${statusLabel(o.status)}</div>
+    </div>${pillHtml(o.status)}</div>`).join('');
+}
+
+/* ════════════════════════════════════════
+   ORDERS
+════════════════════════════════════════ */
+document.querySelectorAll('.otab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.otab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    ['form','ongoing','done','delivery'].forEach(s=>{
+      document.getElementById('otab-'+s).style.display=(s===t.dataset.otab)?'block':'none';
+    });
+    renderOrders(t.dataset.otab);
+  });
+});
+
+function renderOrders(sub='form'){
+  buildCustomerDatalist();buildIdPreview();
+  if(sub==='ongoing') renderOrderList('ongoingList',orders.filter(o=>['pending','processing'].includes(o.status)));
+  if(sub==='done')    renderOrderList('doneList',orders.filter(o=>['done','ready'].includes(o.status)));
+  if(sub==='delivery')renderOrderList('deliveryList',orders.filter(o=>['ready','delivered'].includes(o.status)));
+}
+
+function renderOrderList(elId,list){
+  const el=document.getElementById(elId);
+  if(!list.length){el.innerHTML='<div class="empty">Tidak ada order di sini</div>';return}
+  el.innerHTML=list.map(o=>`<div class="order-row">
+    <div class="order-row-top">
+      <div class="order-row-id">${o.id}</div>
+      <div class="order-row-name">${o.name}</div>${pillHtml(o.status)}
+    </div>
+    <div class="order-row-meta">${o.kg}kg · ${o.service} · ${o.xtra.join(', ')||'—'} · Est: ${o.estimatedDate}</div>
+    <div class="order-row-actions">
+      ${o.status==='pending'?`<button class="btn btn-lav btn-sm" onclick="advanceOrder('${o.id}')">Proses</button>`:''}
+      ${o.status==='processing'?`<button class="btn btn-mint btn-sm" onclick="markReady('${o.id}')">Selesai/Ready</button>`:''}
+      ${o.status==='ready'?`<button class="btn btn-sky btn-sm" onclick="markDelivered('${o.id}')">Terkirim</button>`:''}
+      <button class="btn btn-peach btn-sm" onclick="sendWA('${o.id}')">WA</button>
+      <button class="btn btn-red btn-sm" onclick="deleteOrder('${o.id}')">Hapus</button>
+    </div></div>`).join('');
+}
+
+(function buildXtra(){
+  const g=document.getElementById('xtraGrid');
+  XTRA_LIST.forEach(x=>{
+    const d=document.createElement('div');
+    d.className='xtra-item';d.dataset.xtra=x;
+    d.innerHTML=`<div class="xtra-cb"></div>${x}`;
+    d.onclick=()=>{d.classList.toggle('selected');d.querySelector('.xtra-cb').textContent=d.classList.contains('selected')?'✓':''};
+    g.appendChild(d);
+  });
+})();
+
+['f-priceReg','f-priceXtra'].forEach(id=>document.getElementById(id).addEventListener('input',updateTotal));
+function updateTotal(){
+  const r=+(document.getElementById('f-priceReg').value)||0;
+  const x=+(document.getElementById('f-priceXtra').value)||0;
+  document.getElementById('f-total').textContent='Rp '+fmtRp(r+x);
+}
+
+document.getElementById('f-name').addEventListener('input',function(){
+  const c=customers.find(x=>x.name.toLowerCase()===this.value.toLowerCase());
+  if(c){document.getElementById('f-phone').value=c.phone||'';document.getElementById('f-address').value=c.address||''}
+  buildIdPreview();
+});
+
+function buildCustomerDatalist(){
+  document.getElementById('customerList').innerHTML=customers.map(c=>`<option value="${c.name}">`).join('');
+}
+
+function buildIdPreview(){
+  const num=(orders.filter(o=>o.date===fmtDate(today)).length+1).toString().padStart(2,'0');
+  const id=`${String(today.getDate()).padStart(2,'0')}.${String(today.getMonth()+1).padStart(2,'0')}.${num}.a`;
+  document.getElementById('f-idPreview').textContent=id;return id;
+}
+
+function submitOrder(){
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const addr=document.getElementById('f-address').value.trim();
+  const kg=+(document.getElementById('f-kg').value)||0;
+  const svc=document.getElementById('f-service').value;
+  const note=document.getElementById('f-note').value.trim();
+  const reg=+(document.getElementById('f-priceReg').value)||0;
+  const xtra=+(document.getElementById('f-priceXtra').value)||0;
+  const days=+(document.getElementById('f-days').value)||2;
+  const selXtra=[...document.querySelectorAll('.xtra-item.selected')].map(x=>x.dataset.xtra);
+  if(!name){toast('Nama pelanggan wajib');return}
+  if(!kg)  {toast('Berat (kg) wajib');return}
+  const id=buildIdPreview();
+  const est=new Date(today);est.setDate(est.getDate()+days);
+  const order={id,name,phone,addr,kg,service:svc,xtra:selXtra,note,priceReg:reg,priceXtra:xtra,total:reg+xtra,date:fmtDate(today),estimatedDate:fmtDate(est),status:'pending',doneDate:null};
+  orders.push(order);save('orders',orders);
+  const ci=customers.findIndex(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(ci>=0)customers[ci]={...customers[ci],phone,address:addr};
+  else customers.push({name,phone,address:addr});
+  save('customers',customers);
+  if(reg+xtra>0){finances.push({id:'fin'+Date.now(),type:'in',label:'Order '+id+' - '+name,amount:reg+xtra,date:fmtDate(today)});save('finances',finances)}
+  toast('Order '+id+' disimpan!');clearForm();sendWA(id,order);
+}
+
+function clearForm(){
+  ['f-name','f-phone','f-address','f-kg','f-note','f-priceReg','f-priceXtra','f-days'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-service').value='regular';
+  document.querySelectorAll('.xtra-item.selected').forEach(x=>{x.classList.remove('selected');x.querySelector('.xtra-cb').textContent=''});
+  updateTotal();buildIdPreview();
+}
+
+function advanceOrder(id){const o=orders.find(x=>x.id===id);if(!o)return;o.status='processing';save('orders',orders);renderTab('orders');renderTab('workshop');toast('Order diproses')}
+function markReady(id){const o=orders.find(x=>x.id===id);if(!o)return;o.status='ready';o.doneDate=fmtDate(today);save('orders',orders);renderTab('orders');toast('Order siap diambil!')}
+function markDelivered(id){const o=orders.find(x=>x.id===id);if(!o)return;o.status='delivered';save('orders',orders);renderTab('orders');toast('Order terkirim/diambil')}
+function deleteOrder(id){if(!confirm('Hapus order '+id+'?'))return;orders=orders.filter(x=>x.id!==id);save('orders',orders);renderTab('orders');renderHome()}
+function sendWA(id,ord){
+  const o=ord||orders.find(x=>x.id===id);if(!o||!o.phone)return;
+  const biz=appBrand.name||'Laundree';
+  const msg=`Halo ${o.name}! 🫧\n*${biz}*\nOrder *${o.id}* telah diterima.\n\n📦 ${o.kg}kg - ${o.service}${o.xtra.length?' + '+o.xtra.join(', '):''}\n💰 Total: Rp ${fmtRp(o.total)}\n📅 Est. Selesai: ${o.estimatedDate}\n\nTerima kasih! 🌸`;
+  const ph=o.phone.replace(/[^0-9]/g,'').replace(/^0/,'62');
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+/* ════════════════════════════════════════
+   WORKSHOP
+════════════════════════════════════════ */
+function renderWorkshop(){
+  const el=document.getElementById('workshopList');
+  const active=orders.filter(o=>['pending','processing'].includes(o.status));
+  if(!active.length){el.innerHTML='<div class="empty">Tidak ada order aktif di workshop</div>';return}
+  el.innerHTML=active.map(o=>{
+    const si=o.status==='processing'?2:0;
+    const steps=STEPS.map((s,i)=>`<div class="step ${i<si?'done':i===si?'current':''}">${s}</div>`).join('');
+    return `<div class="ws-order">
+      <div class="ws-order-head"><div class="ws-order-name">${o.name} — ${o.id}</div>${pillHtml(o.status)}</div>
+      <div class="progress-steps">${steps}</div>
+      <div class="ws-note">${o.kg}kg · ${o.service}${o.xtra.length?' · '+o.xtra.join(', '):''}</div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        ${o.status==='pending'?`<button class="btn btn-lav btn-sm" onclick="advanceOrder('${o.id}');renderTab('workshop')">Mulai Cuci</button>`:''}
+        ${o.status==='processing'?`<button class="btn btn-mint btn-sm" onclick="markReady('${o.id}');renderTab('workshop')">Tandai Selesai</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   STOCK
+════════════════════════════════════════ */
+function renderStock(){
+  const el=document.getElementById('stockList');
+  el.innerHTML=stocks.length?stocks.map(s=>`<div class="stock-row">
+    <div class="stock-name">${s.name}</div>
+    <div><div class="stock-qty">${s.qty}</div><div class="stock-unit">${s.unit}</div></div>
+    <div class="stock-actions">
+      <button class="btn btn-red btn-sm qty-btn" onclick="changeQty('${s.id}',-1)">−</button>
+      <button class="btn btn-mint btn-sm qty-btn" onclick="changeQty('${s.id}',1)">+</button>
+    </div></div>`).join(''):'<div class="empty">Belum ada stok</div>';
+
+  const pl=document.getElementById('purchaseList');
+  pl.innerHTML=purchases.length?purchases.map(p=>`<div class="pay-row">
+    <div class="pay-left"><div class="pay-name">${p.item}</div><div class="pay-date">${p.date}</div></div>
+    <div class="pay-amount">Rp ${fmtRp(p.amount)}</div></div>`).join(''):'<div class="empty">Belum ada pembelian</div>';
+}
+
+function changeQty(id,delta){const s=stocks.find(x=>x.id===id);if(!s)return;s.qty=Math.max(0,s.qty+delta);save('stocks',stocks);renderStock()}
+
+function openAddStock(){
+  openModal(`<div class="modal-title">Tambah Stok <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <div class="field"><label>Nama Item</label><input id="m-sname" type="text" placeholder="e.g. Detergen"></div>
+    <div class="field"><label>Qty Awal</label><input id="m-sqty" type="number" placeholder="0" min="0"></div>
+    <div class="field"><label>Satuan</label><input id="m-sunit" type="text" placeholder="kg / L / pcs"></div>
+    <div class="field"><label>Harga Beli (Rp)</label><input id="m-sprice" type="number" placeholder="0"></div>
+    <button class="btn btn-mint btn-full" onclick="saveStock()">Simpan</button>`);
+}
+function saveStock(){
+  const name=document.getElementById('m-sname').value.trim();
+  const qty=+(document.getElementById('m-sqty').value)||0;
+  const unit=document.getElementById('m-sunit').value.trim()||'pcs';
+  const price=+(document.getElementById('m-sprice').value)||0;
+  if(!name){toast('Nama item wajib');return}
+  stocks.push({id:'stk'+Date.now(),name,qty,unit});save('stocks',stocks);
+  if(price>0){
+    purchases.push({id:'pur'+Date.now(),item:name,qty,unit,amount:price,date:fmtDate(today)});save('purchases',purchases);
+    finances.push({id:'fin'+Date.now(),type:'out',label:'Beli stok: '+name,amount:price,date:fmtDate(today)});save('finances',finances);
+  }
+  closeModal();renderStock();toast('Stok ditambahkan');
+}
+
+/* ════════════════════════════════════════
+   FINANCE
+════════════════════════════════════════ */
+function renderFinance(){
+  const inc=finances.filter(f=>f.type==='in').reduce((a,f)=>a+f.amount,0);
+  const exp=finances.filter(f=>f.type==='out').reduce((a,f)=>a+f.amount,0);
+  document.getElementById('fin-in').textContent ='Rp '+fmtRp(inc);
+  document.getElementById('fin-out').textContent='Rp '+fmtRp(exp);
+  document.getElementById('fin-net').textContent='Rp '+fmtRp(inc-exp);
+  const el=document.getElementById('financeList');
+  const s=[...finances].reverse();
+  el.innerHTML=s.length?s.map(f=>`<div class="pay-row">
+    <div class="pay-left"><div class="pay-name">${f.label}</div><div class="pay-date">${f.date}</div></div>
+    <div class="pay-amount" style="color:${f.type==='in'?'var(--green)':'var(--red)'}">${f.type==='in'?'+':'−'}Rp ${fmtRp(f.amount)}</div>
+    </div>`).join(''):'<div class="empty">Belum ada transaksi</div>';
+}
+
+function openAddPayment(type){
+  openModal(`<div class="modal-title">${type==='in'?'Pemasukan':'Pengeluaran'} <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <div class="field"><label>Keterangan</label><input id="m-flabel" type="text" placeholder="e.g. Biaya listrik"></div>
+    <div class="field"><label>Jumlah (Rp)</label><input id="m-famount" type="number" placeholder="0"></div>
+    <button class="btn ${type==='in'?'btn-mint':'btn-red'} btn-full" onclick="savePayment('${type}')">Simpan</button>`);
+}
+function savePayment(type){
+  const label=document.getElementById('m-flabel').value.trim();
+  const amount=+(document.getElementById('m-famount').value)||0;
+  if(!label||!amount){toast('Lengkapi data');return}
+  finances.push({id:'fin'+Date.now(),type,label,amount,date:fmtDate(today)});
+  save('finances',finances);closeModal();renderFinance();toast('Transaksi disimpan');
+}
+
+/* ════════════════════════════════════════
+   MODAL
+════════════════════════════════════════ */
+function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalOverlay').classList.add('open')}
+function closeModal(e){if(!e||e.target===document.getElementById('modalOverlay'))document.getElementById('modalOverlay').classList.remove('open')}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+function fmtDate(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmtRp(n){return Number(n).toLocaleString('id-ID')}
+function statusColor(s){return{pending:'#b89ee8',processing:'#82c0f0',ready:'#7ddbb0',done:'#b0d090',delivered:'#c0c0c0'}[s]||'#ccc'}
+function statusLabel(s){return{pending:'Menunggu',processing:'Diproses',ready:'Siap Ambil',done:'Selesai',delivered:'Terkirim'}[s]||s}
+function pillHtml(s){const c={pending:'pill-lav',processing:'pill-blue',ready:'pill-green',done:'pill-green',delivered:'pill-blue'}[s]||'pill-lav';return`<span class="pill ${c}">${statusLabel(s)}</span>`}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+function initApp(){
+  const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  document.getElementById('topDate').textContent=`${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+  renderHome();buildIdPreview();buildCustomerDatalist();
+}
+
+/* ════════════════════════════════════════
+   AUTO-ROUTE ON LOAD
+════════════════════════════════════════ */
+(function autoRoute(){
+  if(appUser){
+    // returning user → skip to app
+    enterApp();
+  }
+  // else stay on splash
+})();
+</script>
+
+<!-- ═══════════════════════════════════════════════════════
+  CSS ADDON NOTES — for later customization
+  ═══════════════════════════════════════════════════════
+
+  === FONT SWAPS ===
+  To change app body font: replace 'Nunito' in font-family on body{}
+
+  === BRAND TOPBAR ===
+  .topbar { background: ... }         → change gradient
+  #appBrandName { font-size: ... }    → change brand text size
+
+  === BOTTOM NAV COLORS ===
+  .bnav-item.active[data-tab="home"]      { color: ; border-top-color: ; }
+  .bnav-item.active[data-tab="orders"]    { ... }
+  .bnav-item.active[data-tab="workshop"]  { ... }
+  .bnav-item.active[data-tab="stock"]     { ... }
+  .bnav-item.active[data-tab="finance"]   { ... }
+
+  === PASTEL TOKEN SWAPS ===
+  --rose   → main pink accent
+  --mint   → success / done
+  --sky    → info / delivery
+  --lav    → primary action / orders
+  --butter → warning / amber
+
+  === BUTTON VARIANTS ===
+  Add new: .btn-[name] { background: ; color: ; }
+
+  === CARD RADIUS ===
+  --r  : 16px   → main cards
+  --r2 : 10px   → small items / rows
+
+  === SPLASH BUBBLES ===
+  .splash-bubble { opacity: .18 }     → increase for stronger bg
+  animation: floatBubble             → change 6s to slow/speed
+
+  === BRANDING SCREEN ===
+  .brand-preview-name { font-size: 2.2rem }  → preview size
+
+  === ADD DARK MODE ===
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:   #1e1520;
+      --card: #2a1f30;
+      --ink:  #f0e8f8;
+      --line: #3d2e4a;
+    }
+  }
+
+════════════════════════════════════════════════════════ -->
+</body>
+</html>
